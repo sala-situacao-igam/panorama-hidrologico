@@ -59,7 +59,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
 <main>
 <!-- ================= PANORAMA ================= -->
 <style>
-#pan{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.42fr);gap:1vw}
+#pan{height:100%;display:grid;grid-template-columns:minmax(0,.7fr) 1.1vw minmax(0,.3fr)}
 #pan .col{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;min-height:0}
 #mapa{flex:1;min-height:0;border-radius:8px;background:#eef2f5}
 .leaflet-container{font-family:inherit}
@@ -87,7 +87,20 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
 .card .sit{display:inline-block;margin-top:.3vh;padding:.1em .55em;border-radius:6px;background:var(--c);color:#fff;font-weight:700;font-size:calc(var(--fs)*.85)}
 .card .dif{font-size:calc(var(--fs)*.9);margin-top:.3vh}
 .card svg{width:clamp(90px,9vw,240px);height:calc(var(--fs)*4.2);grid-row:2/5;grid-column:2}
-.meio{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1vw;min-height:0}
+.meio{display:grid;grid-template-columns:minmax(0,.6fr) 1.1vw minmax(0,.4fr);min-height:0}
+/* divisórias arrastáveis e botões de ampliar */
+.divisor{position:relative;cursor:col-resize;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh}
+.divisor::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:transparent;border-radius:2px}
+.divisor:hover::before,.divisor.ativo::before{background:#9fb4c3}
+.divisor button{position:relative;z-index:1;width:calc(var(--fs)*1.5);height:calc(var(--fs)*1.5);padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--nav);font-size:calc(var(--fs)*.7);line-height:1;cursor:pointer;box-shadow:0 1px 3px #0002;opacity:.55}
+.divisor:hover button,.divisor button:focus-visible{opacity:1}
+.painel{position:relative}
+.painel h2{padding-right:2.4em}
+.ampliar{position:absolute;top:.7vh;right:.6vw;z-index:500;width:calc(var(--fs)*1.8);height:calc(var(--fs)*1.8);padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--nav);font-size:calc(var(--fs)*1.05);line-height:1;cursor:pointer}
+.ampliar:hover{background:#eef4f8}
+.painel.max{position:fixed;top:calc(var(--hdr) + var(--esb) + 1vh);bottom:calc(var(--rod) + 1vh);left:1vw;right:1vw;z-index:3000;box-shadow:0 8px 30px #0005}
+body.tem-max::after{content:"";position:fixed;inset:0;background:#12384f55;z-index:2999}
+
 .dir{display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:1vh;min-height:0}
 </style>
 <section id="pan"><div class="col">
@@ -105,6 +118,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
         <span><i style="background:#8fbfe6"></i>chuva diária na estação</span>
       </div>
     </div>
+    <div class="divisor" data-grade="meio" title="Arraste para ajustar · duplo clique volta ao padrão"><button type="button" data-passo="-1" aria-label="Aumentar o quadro da direita">◀</button><button type="button" data-passo="1" aria-label="Aumentar o quadro da esquerda">▶</button></div>
     <div class="dir">
       <div class="painel"><h2>O ano em perspectiva <span>média mensal do nível · série da estação</span></h2>
         <div class="graf"><canvas id="cAno"></canvas></div>
@@ -114,6 +128,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
     </div>
   </div>
   </div>
+  <div class="divisor" data-grade="pan" title="Arraste para ajustar · duplo clique volta ao padrão"><button type="button" data-passo="-1" aria-label="Aumentar o mapa">◀</button><button type="button" data-passo="1" aria-label="Diminuir o mapa">▶</button></div>
   <div class="painel"><h2>Estações das Frentes em Minas Gerais <span>destaque = estação em exibição</span></h2>
     <div id="mapa"></div>
     <div class="leg"><span>○ Frente 1</span><span>□ Frente 2</span><span>△ Frente 3</span><span><i style="background:#d9534f;height:.7em;width:.7em;border-radius:50%"></i>acima</span><span><i style="background:#2c7bbf;height:.7em;width:.7em;border-radius:50%"></i>dentro</span><span><i style="background:#c98a2b;height:.7em;width:.7em;border-radius:50%"></i>abaixo</span><span><i style="background:#a0a8ae;height:.7em;width:.7em;border-radius:50%"></i>sem dado recente</span></div>
@@ -228,7 +243,7 @@ L.geoJSON(MAPA.meso,{pane:'meso',interactive:false,style:{color:'#b5c1ca',weight
 function simb(f,fill,borda,t,sw,extra=''){const h=t/2;
   const fo=f===1?`<circle cx="${h}" cy="${h}" r="${h-sw}"/>`:f===2?`<rect x="${sw}" y="${sw}" width="${t-2*sw}" height="${t-2*sw}" rx="1.5"/>`:`<polygon points="${h},${sw} ${t-sw},${t-sw} ${sw},${t-sw}"/>`;
   return `<svg width="${t}" height="${t}" viewBox="0 0 ${t} ${t}" style="overflow:visible">${extra}<g fill="${fill}" stroke="${borda}" stroke-width="${sw}">${fo}</g></svg>`;}
-const tam=()=>Math.round(Math.max(8,Math.min(20,window.innerHeight/80)));
+const tam=()=>Math.round(Math.max(8,Math.min(22,Math.min(window.innerHeight/80,$('mapa').clientWidth/45))));
 const PAINEL=new Set(D.est.map(e=>e.cod));
 for(const e of MAPA.estacoes){if(PAINEL.has(e.cod))continue;const t=Math.round(tam()*(e.f===1?.85:.75));
   L.marker([e.la,e.lo],{pane:'pts',keyboard:false,icon:L.divIcon({className:'',html:simb(e.f,'#fff','#b3bec6',t,1),iconSize:[t,t],iconAnchor:[t/2,t/2]})})
@@ -299,6 +314,39 @@ function escolher(i){
 }
 function reiniciar(){clearInterval(timer);timer=setInterval(()=>escolher((sel+1)%D.est.length),ROTACAO_MS);}
 escolher(0);reiniciar();
+
+/* ---- divisórias arrastáveis e ampliar ---- */
+(function(){
+  const PADRAO={pan:.7,meio:.6},LIM=[.3,.85];
+  const grade=k=>k==='pan'?$('pan'):document.querySelector('.meio');
+  const fr={...PADRAO};
+  try{const g=JSON.parse(localStorage.getItem('panorama_divisores')||'{}');for(const k in PADRAO)if(typeof g[k]==='number')fr[k]=g[k];}catch(e){}
+  const pinta=(k,v)=>grade(k).style.gridTemplateColumns=`minmax(0,${v}fr) 1.1vw minmax(0,${1-v}fr)`;
+  function aplicar(k){fr[k]=Math.min(LIM[1],Math.max(LIM[0],fr[k]));pinta(k,fr[k]);
+    try{localStorage.setItem('panorama_divisores',JSON.stringify(fr));}catch(e){}
+    if(k==='pan')requestAnimationFrame(()=>{enquadrar();destacar(sel);});}
+  Object.keys(PADRAO).forEach(aplicar);
+  document.querySelectorAll('.divisor').forEach(d=>{const k=d.dataset.grade;
+    d.addEventListener('pointerdown',ev=>{if(ev.target.closest('button'))return;ev.preventDefault();d.setPointerCapture(ev.pointerId);d.classList.add('ativo');
+      const r=grade(k).getBoundingClientRect();
+      const mover=e=>{fr[k]=Math.min(LIM[1],Math.max(LIM[0],(e.clientX-r.left)/r.width));pinta(k,fr[k]);};
+      const soltar=()=>{d.classList.remove('ativo');d.removeEventListener('pointermove',mover);aplicar(k);};
+      d.addEventListener('pointermove',mover);d.addEventListener('pointerup',soltar,{once:true});d.addEventListener('pointercancel',soltar,{once:true});});
+    d.addEventListener('dblclick',()=>{fr[k]=PADRAO[k];aplicar(k);});
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{fr[k]+=.1*+b.dataset.passo;aplicar(k);});});
+  // botão de ampliar em cada quadro (gráficos e mapa); Esc ou ✕ fecha
+  function fechar(){const m=document.querySelector('.painel.max');if(!m)return;m.classList.remove('max');document.body.classList.remove('tem-max');
+    const b=m.querySelector('.ampliar');b.textContent='⤢';b.title='Ampliar';b.setAttribute('aria-label','Ampliar');
+    if(m.contains($('mapa')))requestAnimationFrame(()=>{enquadrar();destacar(sel);});}
+  document.querySelectorAll('#pan .meio > .painel, #pan .dir > .painel, #pan > .painel').forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='ampliar';b.textContent='⤢';b.title='Ampliar';b.setAttribute('aria-label','Ampliar');
+    b.onclick=()=>{const abrir=!p.classList.contains('max');fechar();if(!abrir)return;
+      p.classList.add('max');document.body.classList.add('tem-max');b.textContent='✕';b.title='Fechar';b.setAttribute('aria-label','Fechar');
+      if(p.contains($('mapa')))requestAnimationFrame(()=>{map.invalidateSize();map.fitBounds(MG,{padding:[10,10]});destacar(sel);});};
+    p.appendChild(b);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar();});
+})();
+
 
 /* ---- atualização ao vivo (Apps Script) ---- */
 // JSON esperado: {gerado:"AAAA-MM-DDTHH:MM", est:{"40680001":[[ms,nivel,chuva],...],...}}
