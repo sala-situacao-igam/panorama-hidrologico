@@ -50,7 +50,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
   </div>
   <div class="periodo"><span id="ini"></span><br><b id="ate">–</b></div>
 </header>
-<div class="esboco"><b>ESBOÇO PARA VALIDAÇÃO</b><span id="modo">Faixa 15–85% da série telemétrica.</span><span style="margin-left:auto">Clique num cartão · cotagrama troca sozinho a cada 20 s</span></div>
+<div class="esboco"><b> </b><span id="modo">Faixa 15–85% da série telemétrica.</span><span style="margin-left:auto">Clique num cartão · cotagrama troca sozinho a cada 20 s</span></div>
 
 <main>
 <!-- ================= PANORAMA ================= -->
@@ -382,7 +382,7 @@ async function atualizarAoVivo(){
     for(const e of D.est){const L=leituras(j,e.cod);if(L.length)juntarAoVivo(e,L);}
     AGORA=Date.now()-3*HORA;cache.clear();
     recalcular();desenharCartoes();escolher(sel);
-    $('modo').innerHTML='<b>AO VIVO</b> · ANA Hidro-Telemetria via Apps Script · coleta de '+esc(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(j.gerado)?j.gerado.replace('T',' '):'?')+' · faixa 15–85% da série telemétrica';
+    $('modo').innerHTML='<b>AO VIVO</b> · ANA Hidro-Telemetria · coleta de '+esc(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(j.gerado)?j.gerado.replace('T',' '):'?')+' · faixa 15–85% da série telemétrica';
   }catch(err){
     $('modo').textContent='Atualização ao vivo indisponível. Mostrando os dados embutidos até '+D.gerado+'.';
   }
