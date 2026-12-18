@@ -13,7 +13,7 @@
 <!--
   ESBOÇO v0.10 (18/12/2026) — faixa 15–85% e atualização horária — com mapa lateral das Frentes 1, 2 e 3 — para a apresentação de segunda-feira (21/12).
   Une o visual do painel de videowall com a lógica do boletim do SACE (nível atual × série histórica).
-  Dados: todos reais, copiados do dashboard-igam publicado em 18/12/2026 (ver aba "Bastidores").
+  Dados: todos reais, copiados do dashboard-igam publicado em 18/12/2026.
 -->
 <style>
 :root{--nav:#12384f;--line:#d4dee5;--text:#20313d;--muted:#6d7e89;
@@ -53,17 +53,13 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
     <div><b id="nR" style="color:#f0c27a">–</b>abaixo da faixa</div>
   </div>
   <div class="periodo">01/12/2026 até<br><b id="ate">–</b></div>
-  <div class="abas" role="group" aria-label="Aba">
-    <button type="button" data-aba="pan" aria-pressed="true">Panorama</button>
-    <button type="button" data-aba="bas" aria-pressed="false">Bastidores</button>
-  </div>
 </header>
 <div class="esboco"><b>ESBOÇO PARA VALIDAÇÃO</b><span id="modo">Dados reais do dashboard publicado (até 18/12/2026). Faixa 15–85% da série telemétrica.</span><span style="margin-left:auto">Clique num cartão · cotagrama troca sozinho a cada 20 s</span></div>
 
 <main>
 <!-- ================= PANORAMA ================= -->
 <style>
-#pan{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.42fr);gap:1vw}
+#pan{height:100%;display:grid;grid-template-columns:minmax(0,.7fr) 1.1vw minmax(0,.3fr)}
 #pan .col{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;min-height:0}
 #mapa{flex:1;min-height:0;border-radius:8px;background:#eef2f5}
 .leaflet-container{font-family:inherit}
@@ -91,7 +87,20 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
 .card .sit{display:inline-block;margin-top:.3vh;padding:.1em .55em;border-radius:6px;background:var(--c);color:#fff;font-weight:700;font-size:calc(var(--fs)*.85)}
 .card .dif{font-size:calc(var(--fs)*.9);margin-top:.3vh}
 .card svg{width:clamp(90px,9vw,240px);height:calc(var(--fs)*4.2);grid-row:2/5;grid-column:2}
-.meio{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1vw;min-height:0}
+.meio{display:grid;grid-template-columns:minmax(0,.6fr) 1.1vw minmax(0,.4fr);min-height:0}
+/* divisórias arrastáveis e botões de ampliar */
+.divisor{position:relative;cursor:col-resize;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh}
+.divisor::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);background:transparent;border-radius:2px}
+.divisor:hover::before,.divisor.ativo::before{background:#9fb4c3}
+.divisor button{position:relative;z-index:1;width:calc(var(--fs)*1.5);height:calc(var(--fs)*1.5);padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--nav);font-size:calc(var(--fs)*.7);line-height:1;cursor:pointer;box-shadow:0 1px 3px #0002;opacity:.55}
+.divisor:hover button,.divisor button:focus-visible{opacity:1}
+.painel{position:relative}
+.painel h2{padding-right:2.4em}
+.ampliar{position:absolute;top:.7vh;right:.6vw;z-index:500;width:calc(var(--fs)*1.8);height:calc(var(--fs)*1.8);padding:0;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--nav);font-size:calc(var(--fs)*1.05);line-height:1;cursor:pointer}
+.ampliar:hover{background:#eef4f8}
+.painel.max{position:fixed;top:calc(var(--hdr) + var(--esb) + 1vh);bottom:calc(var(--rod) + 1vh);left:1vw;right:1vw;z-index:3000;box-shadow:0 8px 30px #0005}
+body.tem-max::after{content:"";position:fixed;inset:0;background:#12384f55;z-index:2999}
+
 .dir{display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:1vh;min-height:0}
 </style>
 <section id="pan"><div class="col">
@@ -109,6 +118,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
         <span><i style="background:#8fbfe6"></i>chuva diária na estação</span>
       </div>
     </div>
+    <div class="divisor" data-grade="meio" title="Arraste para ajustar · duplo clique volta ao padrão"><button type="button" data-passo="-1" aria-label="Aumentar o quadro da direita">◀</button><button type="button" data-passo="1" aria-label="Aumentar o quadro da esquerda">▶</button></div>
     <div class="dir">
       <div class="painel"><h2>O ano em perspectiva <span>média mensal do nível · série da estação</span></h2>
         <div class="graf"><canvas id="cAno"></canvas></div>
@@ -118,63 +128,13 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
     </div>
   </div>
   </div>
+  <div class="divisor" data-grade="pan" title="Arraste para ajustar · duplo clique volta ao padrão"><button type="button" data-passo="-1" aria-label="Aumentar o mapa">◀</button><button type="button" data-passo="1" aria-label="Diminuir o mapa">▶</button></div>
   <div class="painel"><h2>Estações das Frentes em Minas Gerais <span>destaque = estação em exibição</span></h2>
     <div id="mapa"></div>
     <div class="leg"><span>○ Frente 1</span><span>□ Frente 2</span><span>△ Frente 3</span><span><i style="background:#d9534f;height:.7em;width:.7em;border-radius:50%"></i>acima</span><span><i style="background:#2c7bbf;height:.7em;width:.7em;border-radius:50%"></i>dentro</span><span><i style="background:#c98a2b;height:.7em;width:.7em;border-radius:50%"></i>abaixo</span><span><i style="background:#a0a8ae;height:.7em;width:.7em;border-radius:50%"></i>sem dado recente</span></div>
   </div>
 </section>
 
-<!-- ================= BASTIDORES ================= -->
-<style>
-#bas{height:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1vw}
-.fluxo{display:grid;gap:1.2vh;align-content:start;font-size:calc(var(--fs)*.95)}
-.trilha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6vw;align-items:stretch}
-.caixa{border:1.5px solid var(--c,#9aabb7);border-radius:9px;padding:.7vh .7vw;background:#fff;position:relative;line-height:1.3}
-.caixa b{display:block;color:var(--c,#20313d)}
-.caixa small{color:var(--muted)}
-.caixa:not(:last-child)::after{content:"→";position:absolute;right:-.75vw;top:50%;transform:translate(50%,-50%);color:#7b8790;font-weight:700}
-.sem-seta .caixa::after{display:none}
-.trilha h3{grid-column:1/-1;margin:0;font-size:calc(var(--fs)*1);color:var(--muted);font-weight:600}
-.chk{list-style:none;margin:0;padding:0;display:grid;gap:.9vh;font-size:calc(var(--fs)*.95);line-height:1.35;overflow:auto}
-.chk li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:.3em}
-.chk .s{font-weight:700}.ok{color:#2e7d32}.pend{color:#b07500}
-</style>
-<section id="bas" hidden>
-  <div class="painel"><h2>Como os dados chegariam ao painel <span>proposta, a validar</span></h2>
-    <div class="fluxo">
-      <div class="trilha" style="--c:#1872ad"><h3>Nível e chuva atuais · a cada 1 hora</h3>
-        <div class="caixa"><b>ANA · Hidro-Telemetria</b>4 estações<br><small>dado chega 30 min a 1h45 depois da medição</small></div>
-        <div class="caixa"><b>Apps Script</b>gatilho de tempo a cada 1 h<br><small>busca o mês corrente na ANA</small></div>
-        <div class="caixa"><b>JSON público</b>app da web, só leitura<br><small>arquivo no Drive da conta</small></div>
-        <div class="caixa"><b>Painel</b>relê o JSON a cada 5 min<br><small>bolinha de frescor no cartão</small></div>
-      </div>
-      <div class="trilha" style="--c:#6a4c93"><h3>Série histórica · uma vez por dia (pipeline atual)</h3>
-        <div class="caixa"><b>Pipeline · GitHub Actions</b>rodada diária da hidrometria</div>
-        <div class="caixa"><b>2.8 v2 · teste Range</b>série inteira de cada estação<br><small>limites_estacao_mensal.csv</small></div>
-        <div class="caixa"><b>Resumo mensal</b>mín., média e máx. por mês e ano<br><small>aba Testes de consistência</small></div>
-        <div class="caixa"><b>Painel</b>faixas e curvas de referência<br><small>mudam pouco: atraso não pesa</small></div>
-      </div>
-      <div class="trilha sem-seta" style="--c:#2e7d32"><h3>Frescor do dado (regra do painel de Brumadinho)</h3>
-        <div class="caixa" style="--c:#2e7d32"><b>● em dia</b>última leitura há até 2 h</div>
-        <div class="caixa" style="--c:#b07500"><b>● atrasado</b>entre 2 e 3 h</div>
-        <div class="caixa" style="--c:#7b8790"><b>● sem valer</b>mais de 3 h: não define a cor do cartão</div>
-        <div class="caixa" style="visibility:hidden"></div>
-      </div>
-    </div>
-  </div>
-  <div class="painel"><h2>Pontos a verificar</h2>
-    <ul class="chk">
-      <li><span class="s ok">✓</span><span><b>Faixa de referência:</b> percentis 15% e 85% do nível médio diário nos dezembros anteriores, para cada dia ±3 dias (mesma lógica do boletim), calculados sobre a <b>série telemétrica</b> da estação (dias com ≥ 48 leituras; nível ≤ 0 fora). A linha da mediana é o P50 do mesmo conjunto. Ainda é a série bruta: a versão do pipeline vai usar as leituras do 2.8 v2, sem as Inválidas.</span></li>
-      <li><span class="s ok">✓</span><span><b>Ela vem da comparação com o MERGE?</b> Não. O MERGE só entra no 2.8 para a <b>chuva</b> (estação × satélite). O nível histórico é da própria estação.</span></li>
-      <li><span class="s pend">!</span><span><b>Estações:</b> uma por circunscrição do boletim de 18/12. SF3 e SF5 usam as estações do boletim (Brumado e Caeté). Na SF7, as do boletim (Rio Escuro e Paracatu) estão sem dado desde set/ago; entrou Santa Izabel (42255500), com 8 dezembros. Confirmar a circunscrição dela.</span></li>
-      
-      <li><span class="s pend">!</span><span><b>Só telemetria:</b> todas as referências do painel vêm da série telemétrica (desde 2014–2018). A climatologia da convencional (banco HIDRO) entra quando o Frente_01.mdb estiver disponível.</span></li>
-      <li><span class="s pend">!</span><span><b>Apps Script:</b> confirmar se a rota da API da ANA responde de lá e o limite diário de chamadas (4 estações × 24 h é pouco).</span></li>
-      <li><span class="s pend">!</span><span><b>Chuva:</b> pluviômetros das próprias estações. CEMADEN fica para depois (exige cadastro e token).</span></li>
-      <li><span class="s pend">!</span><span><b>Cota de alerta/inundação:</b> o boletim do SACE marca essas linhas; não temos esses valores para as estações.</span></li>
-    </ul>
-  </div>
-</section>
 </main>
 
 <style>
@@ -200,9 +160,9 @@ const D={"fim":"2026-12-18","gerado":"18/12/2026 06:37","est":[{"bacia":"SF3 –
 const P={"41210001":{"dia":[[1,35.4,54.9,77.1,39],[2,35.0,54.2,82.9,49],[3,35.4,54.2,83.7,59],[4,35.7,54.2,83.4,69],[5,35.6,53.7,83.7,70],[6,35.6,53.7,85.6,70],[7,35.6,53.8,85.6,70],[8,35.6,51.6,87.9,70],[9,35.6,50.4,82.1,70],[10,35.6,50.4,80.6,70],[11,35.6,49.7,80.6,70],[12,35.8,49.7,79.8,70],[13,36.0,48.8,78.3,70],[14,35.8,48.1,69.3,70],[15,35.9,47.5,66.1,70],[16,35.9,47.5,64.0,70],[17,35.9,47.4,60.3,70],[18,35.9,47.3,60.3,70],[19,35.9,47.3,61.2,70],[20,35.9,47.3,59.7,70],[21,37.2,46.3,59.3,70],[22,38.2,46.3,58.9,70],[23,39.0,46.3,57.9,70],[24,39.1,46.4,57.9,70],[25,39.1,46.4,56.7,70],[26,38.5,46.2,55.6,70],[27,37.6,46.2,54.9,69],[28,36.4,46.2,54.7,68],[29,36.0,46.2,54.9,58],[30,35.7,46.2,54.7,48],[31,35.6,46.1,53.9,38]],"mes":[[1,38.3,48.8,64.8,10],[2,37.8,45.3,61.2,10],[3,33.3,42.8,64.6,9],[4,31.7,40.2,48.7,10],[5,32.0,38.4,46.2,9],[6,35.3,37.4,46.2,9],[7,31.7,34.8,38.1,8],[8,30.7,34.2,40.8,10],[9,28.6,34.3,39.3,10],[10,33.8,40.2,47.9,12],[11,33.7,42.3,60.1,12],[12,35.7,47.5,68.3,10]],"anosDez":[2015,2016,2017,2019,2020,2021,2022,2023,2024,2025]},"42255500":{"dia":[[1,51.6,74.2,137.6,28],[2,55.7,76.8,137.0,35],[3,56.2,76.7,136.4,42],[4,56.2,75.3,135.9,49],[5,57.0,76.6,125.8,49],[6,60.5,79.4,127.0,49],[7,63.5,77.6,128.4,49],[8,63.2,75.1,128.4,49],[9,63.2,74.4,128.4,49],[10,63.1,74.4,128.4,49],[11,63.0,73.6,128.4,49],[12,62.7,73.6,128.4,49],[13,62.7,73.6,126.4,49],[14,63.0,77.7,119.1,49],[15,63.0,79.6,114.5,49],[16,63.0,83.4,122.3,49],[17,63.0,86.4,136.4,49],[18,63.0,87.6,136.4,49],[19,68.9,89.1,136.4,49],[20,69.9,87.6,136.4,49],[21,70.2,89.3,167.2,49],[22,73.1,92.0,167.7,49],[23,73.1,90.6,167.7,49],[24,73.9,89.3,167.7,49],[25,76.9,89.1,167.7,49],[26,73.1,88.6,167.7,49],[27,70.6,89.1,168.4,49],[28,68.9,88.5,170.7,49],[29,68.8,87.8,168.9,42],[30,68.7,87.0,172.6,35],[31,68.7,85.5,179.0,28]],"mes":[[1,81.1,127.4,186.8,7],[2,88.1,116.4,173.8,7],[3,81.8,94.9,182.8,7],[4,73.0,85.1,109.5,7],[5,67.5,77.6,88.0,7],[6,61.0,71.2,83.6,7],[7,53.5,65.8,73.3,7],[8,48.9,61.5,148.7,8],[9,53.0,60.9,148.0,7],[10,48.0,57.0,144.2,7],[11,53.8,66.5,130.8,8],[12,63.0,83.7,161.2,7]],"anosDez":[2018,2019,2021,2022,2023,2024,2025]},"40680001":{"dia":[[1,171.5,189.1,225.1,35],[2,169.4,187.9,233.7,44],[3,171.4,186.8,228.7,53],[4,171.5,186.5,231.2,62],[5,171.3,186.9,223.1,61],[6,168.1,185.7,223.5,60],[7,165.6,183.3,222.1,59],[8,163.7,184.6,222.1,59],[9,160.2,183.3,220.6,58],[10,155.9,183.0,220.9,57],[11,154.5,176.7,221.2,56],[12,154.5,176.7,222.2,56],[13,154.9,182.9,216.9,56],[14,155.4,182.9,222.2,56],[15,157.5,182.7,226.2,56],[16,157.8,182.9,226.2,56],[17,157.8,183.5,224.5,56],[18,157.1,183.5,224.5,56],[19,157.8,183.3,221.0,56],[20,159.2,182.3,226.2,56],[21,157.7,181.7,224.1,56],[22,157.4,182.7,209.1,55],[23,157.6,183.0,209.2,55],[24,158.6,184.8,218.5,55],[25,159.3,184.4,219.9,54],[26,158.5,184.4,222.5,54],[27,157.5,184.4,224.2,54],[28,159.3,188.9,224.2,54],[29,161.1,189.9,224.4,47],[30,160.7,190.0,224.9,39],[31,160.4,190.0,225.5,31]],"mes":[[1,150.7,189.7,245.3,8],[2,161.4,196.4,268.2,10],[3,161.0,190.9,221.8,11],[4,149.9,166.9,197.2,11],[5,142.8,154.9,178.1,11],[6,137.0,144.9,160.3,10],[7,128.7,135.1,145.3,7],[8,120.7,130.5,144.0,9],[9,115.0,125.3,142.4,11],[10,120.3,137.5,165.9,12],[11,146.5,167.9,200.0,11],[12,160.2,184.7,224.3,9]],"anosDez":[2014,2017,2018,2019,2020,2021,2022,2024,2025]}};
 D.est.forEach(e=>e.p=P[e.cod]);
 /* ===== PARÂMETROS (a validar) ===== */
-/* ATUALIZAÇÃO DE HORA EM HORA.
+/* ATUALIZAÇÃO DE HORA EM HORA: cole aqui a URL do app da web do Apps Script (termina em /exec).
    Vazia = o painel mostra só os dados embutidos. */
-const AO_VIVO={url:'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFup0a8Ykosz5jKLaAD9LmBsw-TW6Z3DLwZkbgWXczyUxUFaFyakxh6HkqHgdX5IroXx7F7P7dahQgHnmOK1rPiZpvp8JJjaifN_MVcdGAePC4uuT9GzdTjMcXpIBYxKnNmieBTryYUtmrigKkez_zaO9z3uUn4cvN-UxQOeTF0u73XnUPAKlitxPN03erWsF7rxSFJSEVW-JuMlHZFYow2loTjgdL6Uq-YKHtqUQ8LLuUKGhK4x9dFuOCWb8EXE3y6q6fQQfQXkZ6dbw2JeiJrou2g6usg&lib=MFSFMh7_nFUvUTKLYBUTVkT4EJCMlgaIR',intervaloMin:5};
+const AO_VIVO={url:'https://script.google.com/macros/s/AKfycbyW9-JVkn6OmDE5PTOJwnopoOUcRsxlGF4uW9orWv_qT_tsJPLNPhH5ChTL1vJtdQzb/exec',intervaloMin:5};
 // Segurança: a fonte é FIXA aqui no código. A página não lê nenhum parâmetro da URL (?dados=, ?api=, ?demo...)
 // e só aceita endereço de app da web do Google; os dados recebidos são validados (só números) antes de usar.
 const URL_OK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
@@ -283,7 +243,7 @@ L.geoJSON(MAPA.meso,{pane:'meso',interactive:false,style:{color:'#b5c1ca',weight
 function simb(f,fill,borda,t,sw,extra=''){const h=t/2;
   const fo=f===1?`<circle cx="${h}" cy="${h}" r="${h-sw}"/>`:f===2?`<rect x="${sw}" y="${sw}" width="${t-2*sw}" height="${t-2*sw}" rx="1.5"/>`:`<polygon points="${h},${sw} ${t-sw},${t-sw} ${sw},${t-sw}"/>`;
   return `<svg width="${t}" height="${t}" viewBox="0 0 ${t} ${t}" style="overflow:visible">${extra}<g fill="${fill}" stroke="${borda}" stroke-width="${sw}">${fo}</g></svg>`;}
-const tam=()=>Math.round(Math.max(8,Math.min(20,window.innerHeight/80)));
+const tam=()=>Math.round(Math.max(8,Math.min(22,Math.min(window.innerHeight/80,$('mapa').clientWidth/45))));
 const PAINEL=new Set(D.est.map(e=>e.cod));
 for(const e of MAPA.estacoes){if(PAINEL.has(e.cod))continue;const t=Math.round(tam()*(e.f===1?.85:.75));
   L.marker([e.la,e.lo],{pane:'pts',keyboard:false,icon:L.divIcon({className:'',html:simb(e.f,'#fff','#b3bec6',t,1),iconSize:[t,t],iconAnchor:[t/2,t/2]})})
@@ -355,6 +315,39 @@ function escolher(i){
 function reiniciar(){clearInterval(timer);timer=setInterval(()=>escolher((sel+1)%D.est.length),ROTACAO_MS);}
 escolher(0);reiniciar();
 
+/* ---- divisórias arrastáveis e ampliar ---- */
+(function(){
+  const PADRAO={pan:.7,meio:.6},LIM=[.3,.85];
+  const grade=k=>k==='pan'?$('pan'):document.querySelector('.meio');
+  const fr={...PADRAO};
+  try{const g=JSON.parse(localStorage.getItem('panorama_divisores')||'{}');for(const k in PADRAO)if(typeof g[k]==='number')fr[k]=g[k];}catch(e){}
+  const pinta=(k,v)=>grade(k).style.gridTemplateColumns=`minmax(0,${v}fr) 1.1vw minmax(0,${1-v}fr)`;
+  function aplicar(k){fr[k]=Math.min(LIM[1],Math.max(LIM[0],fr[k]));pinta(k,fr[k]);
+    try{localStorage.setItem('panorama_divisores',JSON.stringify(fr));}catch(e){}
+    if(k==='pan')requestAnimationFrame(()=>{enquadrar();destacar(sel);});}
+  Object.keys(PADRAO).forEach(aplicar);
+  document.querySelectorAll('.divisor').forEach(d=>{const k=d.dataset.grade;
+    d.addEventListener('pointerdown',ev=>{if(ev.target.closest('button'))return;ev.preventDefault();d.setPointerCapture(ev.pointerId);d.classList.add('ativo');
+      const r=grade(k).getBoundingClientRect();
+      const mover=e=>{fr[k]=Math.min(LIM[1],Math.max(LIM[0],(e.clientX-r.left)/r.width));pinta(k,fr[k]);};
+      const soltar=()=>{d.classList.remove('ativo');d.removeEventListener('pointermove',mover);aplicar(k);};
+      d.addEventListener('pointermove',mover);d.addEventListener('pointerup',soltar,{once:true});d.addEventListener('pointercancel',soltar,{once:true});});
+    d.addEventListener('dblclick',()=>{fr[k]=PADRAO[k];aplicar(k);});
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{fr[k]+=.1*+b.dataset.passo;aplicar(k);});});
+  // botão de ampliar em cada quadro (gráficos e mapa); Esc ou ✕ fecha
+  function fechar(){const m=document.querySelector('.painel.max');if(!m)return;m.classList.remove('max');document.body.classList.remove('tem-max');
+    const b=m.querySelector('.ampliar');b.textContent='⤢';b.title='Ampliar';b.setAttribute('aria-label','Ampliar');
+    if(m.contains($('mapa')))requestAnimationFrame(()=>{enquadrar();destacar(sel);});}
+  document.querySelectorAll('#pan .meio > .painel, #pan .dir > .painel, #pan > .painel').forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='ampliar';b.textContent='⤢';b.title='Ampliar';b.setAttribute('aria-label','Ampliar');
+    b.onclick=()=>{const abrir=!p.classList.contains('max');fechar();if(!abrir)return;
+      p.classList.add('max');document.body.classList.add('tem-max');b.textContent='✕';b.title='Fechar';b.setAttribute('aria-label','Fechar');
+      if(p.contains($('mapa')))requestAnimationFrame(()=>{map.invalidateSize();map.fitBounds(MG,{padding:[10,10]});destacar(sel);});};
+    p.appendChild(b);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar();});
+})();
+
+
 /* ---- atualização ao vivo (Apps Script) ---- */
 // JSON esperado: {gerado:"AAAA-MM-DDTHH:MM", est:{"40680001":[[ms,nivel,chuva],...],...}}
 // ms = data/hora local (Brasília) escrita como UTC, igual ao resto do painel. Leituras do mês corrente.
@@ -391,9 +384,6 @@ async function atualizarAoVivo(){
 if(AO_VIVO.url){atualizarAoVivo();setInterval(atualizarAoVivo,AO_VIVO.intervaloMin*6e4);}
 
 
-document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-aba]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  $('pan').hidden=b.dataset.aba!=='pan';$('bas').hidden=b.dataset.aba!=='bas';if(!$('pan').hidden)enquadrar();});
 }
 </script>
 </body>
