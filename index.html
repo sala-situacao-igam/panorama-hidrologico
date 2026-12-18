@@ -50,7 +50,7 @@ main{height:calc(100% - var(--hdr) - var(--esb) - var(--rod));padding:1vh 1vw}
   </div>
   <div class="periodo"><span id="ini"></span><br><b id="ate">–</b></div>
 </header>
-<div class="esboco"><b>ESBOÇO PARA VALIDAÇÃO</b><span id="modo">Faixa 15–85% da série telemétrica.</span><span style="margin-left:auto">Clique num cartão · cotagrama troca sozinho a cada 20 s</span></div>
+<div class="esboco"><b></b><span id="modo">Faixa 15–85% da série telemétrica.</span><span style="margin-left:auto">Clique num cartão · cotagrama troca sozinho a cada 20 s</span></div>
 
 <main>
 <!-- ================= PANORAMA ================= -->
@@ -378,7 +378,7 @@ const fH=t=>fDH.format(t).replace(',','');
 function aplicarVivo(j){let n=0;for(const e of D.est){const L=leituras(j,e.cod);if(L.length){juntarAoVivo(e,L);n++;}}return n;}
 function avisoVivo(j,origem){
   const ult=Math.max(...D.est.map(e=>e.ult[0])),atraso=(AGORA-ult)/HORA,col=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(j&&j.gerado)?j.gerado.replace('T',' '):'?';
-  const base=origem==='rede'?'<b>AO VIVO</b> · ANA Hidro-Telemetria via Apps Script · coleta de '+esc(col)
+  const base=origem==='rede'?'<b>AO VIVO</b> · ANA Hidro-Telemetria · coleta de '+esc(col)
     :'<b>SEM CONEXÃO COM A COLETA</b> · mostrando a última coleta recebida ('+esc(col)+')';
   $('modo').innerHTML=base+(atraso>FRESCO_H[1]?' · <b>a ANA não envia leituras novas desde '+esc(fH(ult))+'</b>: o painel mostra a situação desse horário':' · última leitura '+esc(fH(ult)));
 }
